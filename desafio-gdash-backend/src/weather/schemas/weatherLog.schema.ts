@@ -3,13 +3,20 @@ import { Document } from 'mongoose';
 
 @Schema({ _id: false })
 export class WeatherMetrics {
-  @Prop({ required: true }) temperature: number;
-  @Prop({ required: true }) apparent_temperature: number;
-  @Prop({ required: true }) humidity: number;
-  @Prop({ required: true }) wind_speed: number;
-  @Prop({ required: true }) rain: number;
-  @Prop({ required: true }) precipitation_probability: number;
-  @Prop({ required: true }) visibility: number;
+  @Prop({ required: true })
+  temperature!: number;
+  @Prop({ required: true })
+  apparent_temperature!: number;
+  @Prop({ required: true })
+  humidity!: number;
+  @Prop({ required: true })
+  wind_speed!: number;
+  @Prop({ required: true })
+  rain!: number;
+  @Prop({ required: true })
+  precipitation_probability!: number;
+  @Prop({ required: true })
+  visibility!: number;
 }
 
 const WeatherMetricsSchema = SchemaFactory.createForClass(WeatherMetrics);
@@ -17,25 +24,25 @@ const WeatherMetricsSchema = SchemaFactory.createForClass(WeatherMetrics);
 @Schema({ timestamps: true })
 export class WeatherLog extends Document {
   @Prop({ required: true })
-  locationId: string;
+  locationId!: string;
 
   @Prop({ required: true })
-  collectedAt: Date;
+  collectedAt!: Date;
 
   @Prop({ type: WeatherMetricsSchema, required: true })
-  metrics: WeatherMetrics;
+  metrics!: WeatherMetrics;
 
   @Prop({
     required: true,
     enum: ['observed', 'forecast'],
   })
-  type: 'observed' | 'forecast';
+  type!: 'observed' | 'forecast';
 
   @Prop({ required: true })
-  condition: number;
+  condition!: number;
 
   @Prop()
-  source: string;
+  source!: string;
 }
 
 export const WeatherLogSchema = SchemaFactory.createForClass(WeatherLog);

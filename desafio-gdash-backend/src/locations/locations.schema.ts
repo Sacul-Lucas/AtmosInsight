@@ -6,16 +6,16 @@ export type LocationDocument = Location & Document;
 @Schema({ timestamps: true })
 export class Location {
   @Prop({ required: true })
-  city: string;
+  city!: string;
 
   @Prop({ required: true })
-  latitude: number;
+  latitude!: number;
 
   @Prop({ required: true })
-  longitude: number;
+  longitude!: number;
 
   @Prop({ default: true })
-  active: boolean;
+  active!: boolean;
 }
 
 export const LocationSchema = SchemaFactory.createForClass(Location);

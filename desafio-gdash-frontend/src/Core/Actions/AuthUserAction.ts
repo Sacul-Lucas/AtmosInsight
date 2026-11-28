@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from "axios";
 import { API_BASE_URL } from "../../Config";
 
@@ -37,17 +38,17 @@ export class AuthUserAction {
     } catch (error: any) {
       if (error.response && error.response.data) {
         const { message, error: backendError } = error.response.data;
-        
+
         if (message === 'Email não encontrado') {
-          return { status: 'EMAIL_NOT_FOUND', data: message, token: {access_token: ''} };
+          return { status: 'EMAIL_NOT_FOUND', data: message, token: { access_token: '' } };
         } else if (message === 'Senha incorreta') {
-          return { status: 'INVALID_PASSWORD', data: message, token: {access_token: ''} };
+          return { status: 'INVALID_PASSWORD', data: message, token: { access_token: '' } };
         } else {
-          return { status: 'UNKNOWN', data: message || backendError || 'Erro desconhecido', token: {access_token: ''} };
+          return { status: 'UNKNOWN', data: message || backendError || 'Erro desconhecido', token: { access_token: '' } };
         }
       }
 
-      return { status: 'UNKNOWN', data: error.message || 'Erro de conexão', token: {access_token: ''} };
+      return { status: 'UNKNOWN', data: error.message || 'Erro de conexão', token: { access_token: '' } };
     }
   }
 }

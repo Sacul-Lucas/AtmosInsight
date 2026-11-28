@@ -2,7 +2,7 @@ services:
 
   mongo:
     image: mongo
-    profiles: ["prod", "dev"]
+    profiles: [ "prod", "dev" ]
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
@@ -15,12 +15,12 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
-    profiles: ["prod", "dev"]
+    profiles: [ "prod", "dev" ]
     environment:
       RABBITMQ_DEFAULT_USER: ${RMQ_DEFAULT_USER}
       RABBITMQ_DEFAULT_PASS: ${RMQ_DEFAULT_PASS}
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -28,18 +28,18 @@ services:
   collector:
     build: ./collector
     container_name: collector
-    profiles: ["prod"]
+    profiles: [ "prod" ]
     depends_on:
       rabbitmq:
         condition: service_healthy
       backend:
         condition: service_started
     environment:
-      NODE_ENV: ${NODE_ENV}
+      NODE_ENV: production
 
       RABBITMQ_URL: ${RMQ_URL}
       QUEUE_NAME: ${RMQ_QUEUE_NAME}
-      API_BASE_URL: ${API_BASE_URL}
+      API_BASE_URL: http://backend:1500
       LOCATIONS_ENDPOINT: ${LOCATIONS_ENDPOINT}
       COLLECTION_INTERVAL_SECONDS: ${COLLECTION_INTERVAL_SECONDS}
       DEFAULT_LOOKBACK_HOURS: ${DEFAULT_LOOKBACK_HOURS}
@@ -50,18 +50,18 @@ services:
     container_name: collector-dev
     volumes:
       - ./collector:/app
-    profiles: ["dev"]
+    profiles: [ "dev" ]
     depends_on:
       rabbitmq:
         condition: service_healthy
       backend-dev:
         condition: service_started
     environment:
-      NODE_ENV: ${NODE_ENV}
+      NODE_ENV: development
 
       RABBITMQ_URL: ${RMQ_URL}
       QUEUE_NAME: ${RMQ_QUEUE_NAME}
-      API_BASE_URL: ${API_BASE_URL}
+      API_BASE_URL: http://backend-dev:1500
       LOCATIONS_ENDPOINT: ${LOCATIONS_ENDPOINT}
       COLLECTION_INTERVAL_SECONDS: ${COLLECTION_INTERVAL_SECONDS}
       DEFAULT_LOOKBACK_HOURS: ${DEFAULT_LOOKBACK_HOURS}
@@ -70,35 +70,35 @@ services:
   worker:
     build: ./worker
     container_name: worker
-    profiles: ["prod"]
+    profiles: [ "prod" ]
     depends_on:
       rabbitmq:
         condition: service_healthy
       backend:
         condition: service_started
     environment:
-      NODE_ENV: ${NODE_ENV}
-      API_URL: ${WORKER_API_URL}
+      NODE_ENV: production
+      API_URL: http://backend:1500/api/weather/logs
       WORKER_TOKEN: ${WORKER_TOKEN}
       RABBITMQ_URL: ${RMQ_URL}
 
   worker-dev:
     build: ./worker
     container_name: worker-dev
-    profiles: ["dev"]
+    profiles: [ "dev" ]
     depends_on:
       rabbitmq:
         condition: service_healthy
       backend-dev:
         condition: service_started
     environment:
-      NODE_ENV: ${NODE_ENV}
-      API_URL: ${WORKER_API_URL}
+      NODE_ENV: development
+      API_URL: http://backend-dev:1500/api/weather/logs
       WORKER_TOKEN: ${WORKER_TOKEN}
       RABBITMQ_URL: ${RMQ_URL}
 
   backend:
-    build: 
+    build:
       context: ./desafio-gdash-backend
       dockerfile: Dockerfile.prod
     container_name: backend
@@ -106,7 +106,7 @@ services:
       - "1500:1500"
     depends_on:
       - mongo
-    profiles: ["prod"]
+    profiles: [ "prod" ]
     environment:
       PORT: ${BACK_PORT}
       NODE_ENV: ${NODE_ENV}
@@ -131,7 +131,7 @@ services:
       WORKER_TOKEN: ${WORKER_TOKEN}
 
   backend-dev:
-    build: 
+    build:
       context: ./desafio-gdash-backend
       dockerfile: Dockerfile.dev
     volumes:
@@ -139,7 +139,7 @@ services:
       - /app/node_modules
     command: yarn start:dev
     container_name: backend-dev
-    profiles: ["dev"]
+    profiles: [ "dev" ]
     ports:
       - "1500:1500"
     depends_on:
@@ -175,7 +175,7 @@ services:
         VITE_API_URL: ${VITE_API_URL}
         VITE_API_BASE_URL: ${VITE_API_BASE_URL}
     container_name: frontend
-    profiles: ["prod"]
+    profiles: [ "prod" ]
     ports:
       - "1000:1000"
     depends_on:
@@ -193,12 +193,13 @@ services:
       - /app/node_modules
     command: yarn dev
     container_name: frontend-dev
-    profiles: ["dev"]
+    profiles: [ "dev" ]
     ports:
       - "1000:1000"
     depends_on:
       - backend-dev
-      
+    environment:
+      DOCKER: "true"
 
 volumes:
   rabbitmq_data:

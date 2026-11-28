@@ -35,10 +35,7 @@ export class LocationsController {
 
   // 🔐 Admin
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateLocationDto,
-  ) {
+  update(@Param('id') id: string, @Body() dto: UpdateLocationDto) {
     return this.locationsService.update(id, dto);
   }
 

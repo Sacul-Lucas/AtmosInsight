@@ -72,7 +72,7 @@ func handleRetry(ch *amqp.Channel, msg amqp.Delivery) {
 		"x-retry-count": int32(retries),
 	}
 
-	ch.Publish(
+	err := ch.Publish(
 		"",
 		"weather.logs.retry",
 		false,
@@ -83,6 +83,12 @@ func handleRetry(ch *amqp.Channel, msg amqp.Delivery) {
 			Body:        msg.Body,
 		},
 	)
+
+	if err != nil {
+		log.Printf("Failed to publish retry: %v", err)
+		msg.Nack(false, true)
+		return
+	}
 
 	msg.Ack(false)
 }

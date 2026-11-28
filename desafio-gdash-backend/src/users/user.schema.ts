@@ -4,19 +4,19 @@ import { Document, Types } from 'mongoose';
 @Schema({ timestamps: true })
 export class User extends Document {
   @Prop({ required: true })
-  username: string;
+  username!: string;
 
   @Prop({ required: true, unique: true })
-  email: string;
+  email!: string;
 
   @Prop({ required: true })
-  password: string;
+  password!: string;
 
   @Prop({ type: String, default: 'user' })
-  role: string;
+  role!: string;
 
   @Prop({ type: Types.ObjectId, ref: 'Location' })
-  location: Types.ObjectId;
+  location!: Types.ObjectId;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

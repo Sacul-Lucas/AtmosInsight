@@ -1,7 +1,6 @@
 import { Controller, Post, Get, Body, UnauthorizedException, Req } from '@nestjs/common';
-import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
-import type { Request } from 'express';
+import { AuthService } from './auth.service';
 import * as bcrypt from 'bcrypt';
 
 @Controller('api/auth')

@@ -25,7 +25,7 @@ export class WeatherController {
   constructor(
     private readonly weatherService: WeatherService,
     private readonly exportService: ExportService,
-    private readonly insightsService: InsightsService
+    private readonly insightsService: InsightsService,
   ) {}
 
   @Post('logs')
@@ -37,10 +37,7 @@ export class WeatherController {
   @Get('logs')
   @UseGuards(JwtAuthGuard)
   async findAll(@Query() query: QueryWeatherDto, id: string) {
-    const weatherLogs = await this.weatherService.findAll(
-      id,
-      query.locationId,
-    );
+    const weatherLogs = await this.weatherService.findAll(id, query.locationId);
 
     if (!weatherLogs || weatherLogs.length === 0) {
       throw new NotFoundException('Não foram encontrados dados climáticos');
@@ -48,7 +45,7 @@ export class WeatherController {
 
     return {
       success: true,
-      message: weatherLogs
+      message: weatherLogs,
     };
   }
 
@@ -68,7 +65,7 @@ export class WeatherController {
 
     return {
       success: true,
-      message: data
+      message: data,
     };
   }
 
@@ -88,27 +85,21 @@ export class WeatherController {
 
     return {
       success: true,
-      message: data
+      message: data,
     };
   }
 
   @Get('/insights')
-  async getInsights(
-    @Query('locationId') locationId: string,
-    id: string
-  ) {
-    const insights = await this.insightsService.generate(
-      id,
-      locationId,
-    )
+  async getInsights(@Query('locationId') locationId: string, id: string) {
+    const insights = await this.insightsService.generate(id, locationId);
 
     if (!insights) {
       throw new NotFoundException('Não foi possível gerar os insights de IA');
     }
-    
+
     return {
       success: true,
-      message: insights
+      message: insights,
     };
   }
 
@@ -123,12 +114,14 @@ export class WeatherController {
     );
 
     if (!series || series.length === 0) {
-      throw new NotFoundException('Nenhum dado encontrado para a série temporal');
+      throw new NotFoundException(
+        'Nenhum dado encontrado para a série temporal',
+      );
     }
 
     return {
       success: true,
-      data: series
+      data: series,
     };
   }
 
@@ -138,16 +131,13 @@ export class WeatherController {
     @Req() req: Request,
     @Query('locationId') locationId: string,
     @Res() res: Response,
-    id: string
+    id: string,
   ) {
     if (!req.user) {
       throw new UnauthorizedException('Usuário não autenticado');
     }
 
-    const logs = await this.weatherService.findForExport(
-      id,
-      locationId,
-    );
+    const logs = await this.weatherService.findForExport(id, locationId);
 
     const csv = this.exportService.generateCSV(logs);
 
@@ -166,12 +156,9 @@ export class WeatherController {
     @Req() req: Request,
     @Query('locationId') locationId: string,
     @Res() res: Response,
-    id: string
+    id: string,
   ) {
-    const logs = await this.weatherService.findForExport(
-      id,
-      locationId,
-    );
+    const logs = await this.weatherService.findForExport(id, locationId);
 
     const xlsx = await this.exportService.generateXLSX(logs);
 

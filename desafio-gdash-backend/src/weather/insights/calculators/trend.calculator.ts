@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
 export function calculateTrend(logs: any[]) {
   const half = Math.floor(logs.length / 2);
   const first = logs.slice(0, half);

@@ -1,12 +1,40 @@
 package main
 
-import amqp "github.com/rabbitmq/amqp091-go"
+import (
+	"fmt"
+
+	amqp "github.com/rabbitmq/amqp091-go"
+)
 
 func declareQueues(ch *amqp.Channel) error {
+	const (
+		mainQueue  = "weather.logs"
+		retryQueue = "weather.logs.retry"
+		dlqQueue   = "weather.logs.dlq"
+	)
 
-	// DLQ
+	// 1. Fila principal:
+	// Mensagens rejeitadas serão encaminhadas para a fila de retry.
+	mainArgs := amqp.Table{
+		"x-dead-letter-exchange":    "",
+		"x-dead-letter-routing-key": retryQueue,
+	}
+
 	_, err := ch.QueueDeclare(
-		"weather.logs.dlq",
+		mainQueue,
+		true,
+		false,
+		false,
+		false,
+		mainArgs,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to declare %s: %w", mainQueue, err)
+	}
+
+	// 2. Fila de mensagens que excederam o limite de tentativas.
+	_, err = ch.QueueDeclare(
+		dlqQueue,
 		true,
 		false,
 		false,
@@ -14,25 +42,28 @@ func declareQueues(ch *amqp.Channel) error {
 		nil,
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to declare %s: %w", dlqQueue, err)
 	}
 
-	// Retry queue
+	// 3. Fila de retry:
+	// Após 10 segundos, as mensagens retornam à fila principal.
+	retryArgs := amqp.Table{
+		"x-message-ttl":             int32(10000),
+		"x-dead-letter-exchange":    "",
+		"x-dead-letter-routing-key": mainQueue,
+	}
+
 	_, err = ch.QueueDeclare(
-		"weather.logs.retry",
+		retryQueue,
 		true,
 		false,
 		false,
 		false,
-		amqp.Table{
-			"x-message-ttl":             int64(10000), // 10s
-			"x-dead-letter-exchange":    "",
-			"x-dead-letter-routing-key": "weather.logs",
-		},
+		retryArgs,
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to declare %s: %w", retryQueue, err)
 	}
 
-	return err
+	return nil
 }

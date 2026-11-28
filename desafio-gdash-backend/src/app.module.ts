@@ -22,7 +22,7 @@ import { WeatherModule } from './weather/weather.module';
     UsersModule,
     AuthModule,
     LocationsModule,
-    WeatherModule
+    WeatherModule,
   ],
 })
 export class AppModule {}

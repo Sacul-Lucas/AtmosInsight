@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -53,7 +55,13 @@ func sendToAPI(msg WeatherMessage) error {
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 400 {
-		return err
+		responseBody, _ := io.ReadAll(resp.Body)
+
+		return fmt.Errorf(
+			"API returned HTTP %d: %s",
+			resp.StatusCode,
+			string(responseBody),
+		)
 	}
 
 	return nil

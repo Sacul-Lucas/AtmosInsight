@@ -1,20 +1,20 @@
 export class InsightDTO {
-  period: string;
+  period!: string;
 
-  average: {
+  average!: {
     temperature: number;
     humidity: number;
     windSpeed: number;
     rainProbability: number;
   };
 
-  trend: {
+  trend!: {
     temperature: string;
     humidity: string;
     windSpeed: string;
   };
 
-  comfortIndex: number;
-  alerts: string[];
+  comfortIndex!: number;
+  alerts!: string[];
   summaryHTML?: string;
 }

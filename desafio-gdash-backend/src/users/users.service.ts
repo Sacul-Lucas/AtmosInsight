@@ -61,24 +61,20 @@ export class UsersService {
       _id: new Types.ObjectId(locationId),
       active: true,
     });
-  
+
     if (!locationExists) {
       throw new NotFoundException('Location not found or inactive');
     }
-  
+
     const updatedUser = await this.userModel
-      .findByIdAndUpdate(
-        userId,
-        { location: locationId },
-        { new: true },
-      )
+      .findByIdAndUpdate(userId, { location: locationId }, { new: true })
       .populate('location')
       .exec();
-    
+
     if (!updatedUser) {
       throw new NotFoundException('User not found');
     }
-  
+
     return updatedUser;
   }
 }

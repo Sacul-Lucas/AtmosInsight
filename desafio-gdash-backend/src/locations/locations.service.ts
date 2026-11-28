@@ -24,12 +24,18 @@ export class LocationsService {
     return this.locationModel.findById(id);
   }
 
-  async findByObject(location: {city: string, latitude: number, longitude: number}): Promise<Location | null> {
+  async findByObject(location: {
+    city: string;
+    latitude: number;
+    longitude: number;
+  }): Promise<Location | null> {
     return this.locationModel.findOne(location).exec();
   }
 
   findActive() {
-    return this.locationModel.find({ active: true }).select('city latitude longitude');
+    return this.locationModel
+      .find({ active: true })
+      .select('city latitude longitude');
   }
 
   async findById(id: string) {

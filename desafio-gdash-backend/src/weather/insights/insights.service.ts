@@ -1,8 +1,10 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
 import {
   Injectable,
   InternalServerErrorException,
-  HttpException, 
-  HttpStatus 
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { WeatherService } from '../weather.service';
 import { calculateAverage } from './calculators/average.calculator';
@@ -24,7 +26,10 @@ export class InsightsService {
     { data: InsightDTO & { expiresAt: number }; expiresAt: number }
   >();
 
-  async generate(userId: string, locationId: string): Promise<InsightDTO & { expiresAt: number }> {
+  async generate(
+    userId: string,
+    locationId: string,
+  ): Promise<InsightDTO & { expiresAt: number }> {
     const cacheKey = `${userId}:${locationId}`;
     const now = Date.now();
 
@@ -166,10 +171,7 @@ export class InsightsService {
         throw new Error('Resposta vazia da IA');
       }
 
-      return text
-        .replace(/```/g, '')
-        .replace(/html/gi, '')
-        .trim();
+      return text.replace(/```/g, '').replace(/html/gi, '').trim();
     } catch (error: any) {
       if (error?.message?.includes('429')) {
         throw new HttpException(
@@ -179,9 +181,7 @@ export class InsightsService {
       }
 
       console.error('Gemini SDK error:', error);
-      throw new InternalServerErrorException(
-        'Erro ao gerar insights com IA',
-      );
+      throw new InternalServerErrorException('Erro ao gerar insights com IA');
     } finally {
       InsightsService.globalLock = false;
     }

@@ -1,4 +1,4 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { LocationsController } from './locations.controller';
 import { LocationsService } from './locations.service';
@@ -15,7 +15,9 @@ import { SeedLocation } from './seedLocation';
   providers: [LocationsService, SeedLocation],
   exports: [
     LocationsService,
-    MongooseModule.forFeature([{ name: Location.name, schema: LocationSchema }]),
+    MongooseModule.forFeature([
+      { name: Location.name, schema: LocationSchema },
+    ]),
   ],
 })
 export class LocationsModule {}
